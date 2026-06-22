@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orb Catcher — Gesture-Controlled Web Game</title>
+    <!-- Google Fonts: Outfit for clean, high-tech typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="game-container">
+      <!-- Fullscreen Game Canvas -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD UI (Heads Up Display) -->
+      <header id="game-hud" class="hidden">
+        <div class="hud-left">
+          <div class="hud-item glow-cyan">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value font-mono">000</span>
+          </div>
+          <div class="hud-item glow-cyan">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value font-mono">60</span>
+          </div>
+        </div>
+        <div id="hud-powerup" class="hud-center glow-purple">
+          <div class="powerup-status">SLOW-MO READY</div>
+          <div class="powerup-cooldown-bar">
+            <div id="powerup-cooldown-fill"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="fps-container font-mono">
+            <div>GAME FPS: <span id="game-fps">00</span></div>
+            <div>TRACK FPS: <span id="track-fps">00</span></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Start Screen Modal -->
+      <div id="start-screen" class="screen-modal active">
+        <div class="modal-content">
+          <h1 class="logo glow-text">ORB CATCHER</h1>
+          <p class="tagline">A real-time hand-tracking cyber arcade game</p>
+          
+          <div class="instructions-card">
+            <h2>HOW TO PLAY</h2>
+            <div class="gesture-grid">
+              <div class="gesture-item">
+                <span class="gesture-emoji">🖐️</span>
+                <span class="gesture-name">Open Palm</span>
+                <span class="gesture-desc">Move Cursor (Centroid)</span>
+              </div>
+              <div class="gesture-item">
+                <span class="gesture-emoji">✊</span>
+                <span class="gesture-name">Closed Fist</span>
+                <span class="gesture-desc">Grab / Pause Game</span>
+              </div>
+              <div class="gesture-item">
+                <span class="gesture-emoji">✌️</span>
+                <span class="gesture-name">Victory Sign</span>
+                <span class="gesture-desc">Slow-Mo Power-Up (3s)</span>
+              </div>
+              <div class="gesture-item">
+                <span class="gesture-emoji">👍</span>
+                <span class="gesture-name">Thumbs Up</span>
+                <span class="gesture-desc">Start / Restart Game</span>
+              </div>
+            </div>
+            <div class="rules-notes">
+              <div class="orb-legend">
+                <div class="orb-row"><span class="orb-dot orb-dot-good"></span><span class="text-cyan">Blue Orb</span><span class="orb-pts">+1 pt</span></div>
+                <div class="orb-row"><span class="orb-dot orb-dot-great"></span><span class="text-gold">Gold ⭐ Orb</span><span class="orb-pts">+3 pts</span></div>
+                <div class="orb-row"><span class="orb-dot orb-dot-bad"></span><span class="text-red">Red Orb</span><span class="orb-pts">−1 pt &amp; shake</span></div>
+                <div class="orb-row"><span class="orb-dot orb-dot-bomb"></span><span class="text-purple">Bomb 💀</span><span class="orb-pts">−3 pts &amp; big shake</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="prompt-box glow-cyan">
+            <span class="prompt-pulse">👍</span>
+            <span class="prompt-text">Show a Thumbs Up to Start</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Screen Modal -->
+      <div id="pause-screen" class="screen-modal">
+        <div class="modal-content">
+          <h2 class="glow-text text-yellow">GAME PAUSED</h2>
+          <p class="tagline">Webcam tracking is active.</p>
+          <div class="prompt-box glow-yellow">
+            <span class="prompt-pulse">🖐️</span>
+            <span class="prompt-text">Open your hand to resume</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen Modal -->
+      <div id="game-over-screen" class="screen-modal">
+        <div class="modal-content">
+          <h2 class="glow-text text-red">GAME OVER</h2>
+          <p class="tagline">Time ran out!</p>
+          
+          <div class="results-card">
+            <div class="stat-row">
+              <span class="stat-label">FINAL SCORE</span>
+              <span id="final-score" class="stat-value font-mono">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">HIGH SCORE</span>
+              <span id="high-score" class="stat-value font-mono">0</span>
+            </div>
+          </div>
+
+          <div class="prompt-box glow-cyan">
+            <span class="prompt-pulse">👍</span>
+            <span class="prompt-text">Show a Thumbs Up to Play Again</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Webcam Tracking Panel (Bottom-Right) -->
+      <div id="webcam-panel">
+        <div class="panel-header">
+          <span class="panel-title">TRACKING PREVIEW</span>
+          <span id="tracking-badge" class="badge badge-loading">LOADING AI</span>
+        </div>
+        <div id="webcam-container">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="webcam-overlay" width="640" height="480"></canvas>
+        </div>
+        <div class="panel-footer">
+          <span id="detected-gesture" class="font-mono">DETECTING...</span>
+        </div>
+      </div>
+
+      <!-- Graceful Fallback Overlay for Errors -->
+      <div id="error-fallback" class="screen-modal error-modal">
+        <div class="modal-content">
+          <div class="error-icon">⚠️</div>
+          <h2 class="text-red">WEBCAM REQUIRED</h2>
+          <p id="error-message" class="error-desc">We need camera access to play. Please allow camera permissions and refresh.</p>
+          <div class="troubleshoot">
+            <h3>Troubleshooting Tips:</h3>
+            <ul>
+              <li>Click the camera icon in your browser's address bar to grant access.</li>
+              <li>Ensure your webcam is connected and not in use by another app (Zoom, Teams, etc.).</li>
+              <li>Reload the tab to retry initialization.</li>
+            </ul>
+          </div>
+          <button class="retry-btn" onclick="window.location.reload()">REFRESH PAGE</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
