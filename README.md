@@ -63,3 +63,9 @@ npm run preview
 - **Blue Orbs (+1 point):** Glowing blue spheres.
 - **Red Orbs (-1 point & Screen Shake):** Glowing red spheres. Avoid them!
 - **Power-Up:** Use the **Victory (✌️)** sign to slow down all orbs for 3 seconds to clear tight spots. Cooldown is 15 seconds.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). Contributions welcome — open an issue or PR.
