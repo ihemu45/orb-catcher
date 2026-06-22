@@ -1,5 +1,7 @@
 # Orb Catcher
 
+**🎮 [Play the live demo →](https://ihemu45.github.io/orb-catcher/)** _(needs a webcam + camera permission)_
+
 A fully functional, web-based, gesture-controlled arcade game played entirely using hand tracking via your webcam. No keyboard, no mouse, and no backend.
 
 Built using **Plain Vite + vanilla TypeScript**, **HTML5 Canvas**, and **MediaPipe Tasks Vision (`@mediapipe/tasks-vision`)** running on GPU delegate (WebGL/WASM) for high-performance, in-browser hand tracking.
